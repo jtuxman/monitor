@@ -1,0 +1,16 @@
+<VirtualHost *:80>
+    # Reemplaza por tu FQDN:
+    ServerName monitor.ejemplo.com
+    ServerAdmin webmaster@localhost
+
+    ProxyPreserveHost On
+    RequestHeader set X-Forwarded-Proto "http"
+
+    # Backend uvicorn (monitor.service) escuchando solo local:
+    ProxyPass        / http://127.0.0.1:8080/
+    ProxyPassReverse / http://127.0.0.1:8080/
+
+    ErrorLog ${APACHE_LOG_DIR}/monitor_error.log
+    CustomLog ${APACHE_LOG_DIR}/monitor_access.log combined
+</VirtualHost>
+

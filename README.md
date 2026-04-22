@@ -81,6 +81,19 @@ El script:
   como root.
 - Habilita el servicio al arranque.
 
+## 5.1 Publicación con reverse proxy (Nginx / Apache2)
+
+Si ya tienes Nginx o Apache2 instalado, hay scripts que:
+
+- fuerzan el backend a escuchar en `127.0.0.1:8080`,
+- generan un snippet de proxy de referencia,
+- copian artefactos al document root (`/var/www/html/monitor/`).
+
+Scripts:
+
+- `scripts/install_production_nginx.sh`
+- `scripts/install_production_apache.sh`
+
 ## 6. Configuración del switch Cisco 9300
 
 Mínimo recomendado (reemplaza `<community>` e `<IP_MONITOR>`):
