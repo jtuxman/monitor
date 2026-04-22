@@ -1,0 +1,41 @@
+# Configuración global de alertas por correo
+# Proteger con permisos restrictivos: chmod 600 configs/alerts.yml
+
+smtp:
+  enabled: false          # pon true cuando tengas los datos reales
+  host: smtp.ejemplo.com
+  port: 587
+  username: monitor@ejemplo.com
+  password: "CAMBIA_ESTO"
+  use_starttls: true
+  use_ssl: false
+  from: "Monitor de red <monitor@ejemplo.com>"
+  to:
+    - noc@ejemplo.com
+  cc: []
+
+# URL pública del servicio (para los enlaces en el correo)
+public_base_url: "http://localhost:8080"
+
+grouping:
+  window_seconds: 60
+  max_events_per_email: 200
+
+re_alert:
+  after_minutes: 30
+  notify_recovery: true
+
+# Umbrales por defecto (pueden sobrescribirse por dispositivo)
+thresholds_defaults:
+  cpu_1m:         { warn: 70, critical: 85 }
+  cpu_5m:         { warn: 70, critical: 85 }
+  mem_used_pct:   { warn: 75, critical: 90 }
+  temperature_c:  { warn: 55, critical: 70 }
+  iface_util_pct: { warn: 80, critical: 95 }
+
+# Qué tipos de evento (motor de reglas) disparan alerta
+event_rules_alert:
+  MAC_FLAP:  { alert: true, repeat_window_min: 5, min_count: 2 }
+  LINK_DOWN: { alert: true }
+  LINK_UP:   { alert: false }
+  SEC_LOGIN: { alert: true }

@@ -1,0 +1,44 @@
+# Ejemplo de archivo de GRUPO (varios dispositivos que comparten configuración)
+# Renombrar a 02-switches-acceso.yml (quitando ".example") para que se cargue.
+
+kind: group
+group_name: switches-acceso-piso1
+site: Piso 1
+
+defaults:
+  snmp:
+    version: v2c
+    community: public
+    port: 161
+    timeout_ms: 1500
+    retries: 2
+    profile: cisco_9300
+
+  checks:
+    ping: { enabled: true,  interval_s: 30, timeout_ms: 1000 }
+    http: { enabled: false, url: "", expect_status: 200, interval_s: 60, timeout_s: 5 }
+    ssh:  { enabled: true,  port: 22, interval_s: 60, timeout_s: 5 }
+
+  receivers:
+    syslog: { enabled: true }
+    traps:  { enabled: true }
+
+  scheduling:
+    poll_interval_s: 30
+
+  alerts:
+    thresholds:
+      cpu_1m:        { warn: 75, critical: 90 }
+      temperature_c: { warn: 60, critical: 75 }
+
+devices:
+  # Forma corta: solo la IP (hereda todo de defaults)
+  - 10.0.1.11
+  - 10.0.1.12
+  # Forma extendida: con overrides para un equipo puntual
+  - name: sw-acc-p1-03
+    ip: 10.0.1.13
+    mac: "aa:bb:cc:00:01:13"
+    overrides:
+      scheduling:
+        poll_interval_s: 20

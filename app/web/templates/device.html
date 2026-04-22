@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}{{ dev.name }} — Monitor SNMP{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-head">
+    <h1>
+      {{ dev.name }}
+      <span class="status-badge status-{{ dev.status|lower }}">{{ dev.status }}</span>
+    </h1>
+    <div class="muted">
+      IP {{ dev.ip }}{% if dev.mac %} · MAC {{ dev.mac }}{% endif %}
+      {% if dev.site %} · {{ dev.site }}{% endif %}
+      {% if dev.group_name %} · grupo: {{ dev.group_name }}{% endif %}
+      · <a href="/">volver</a>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="overview">Resumen</button>
+    <button class="tab" data-tab="events">Eventos</button>
+    <button class="tab" data-tab="syslog">Syslog</button>
+    <button class="tab" data-tab="macflaps">MAC flaps</button>
+  </div>
+
+  <div id="tab-overview" class="tab-body active">
+    <h3>Checks</h3>
+    <table class="tbl">
+      <tr><th>Check</th><th>Estado</th><th>Latencia</th><th>Detalle</th><th>Hora</th></tr>
+      {% for t, c in latest_checks.items() %}
+      <tr>
+        <td>{{ t }}</td>
+        <td class="{% if c.ok %}ok{% else %}bad{% endif %}">
+          {{ 'OK' if c.ok else 'FAIL' }}
+        </td>
+        <td>{% if c.latency_ms is not none %}{{ '%.1f'|format(c.latency_ms) }} ms{% endif %}</td>
+        <td>{{ c.detail }}</td>
+        <td>{{ c.ts }}Z</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <h3>Métricas SNMP (último valor)</h3>
+    <table class="tbl">
+      <tr><th>Key</th><th>Valor</th><th>Hora</th></tr>
+      {% for k, v in latest_metrics.items() %}
+      <tr>
+        <td>{{ k }}</td>
+        <td>{% if v.value is not none %}{{ v.value }}{% else %}{{ v.value_text }}{% endif %}</td>
+        <td>{{ v.ts }}Z</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div id="tab-events" class="tab-body">
+    <h3>Eventos recientes ({{ events|length }})</h3>
+    <table class="tbl">
+      <tr><th>Hora</th><th>Tipo</th><th>Nivel</th><th>Mensaje</th></tr>
+      {% for e in events %}
+      <tr class="level-{{ e.level }}">
+        <td>{{ e.ts }}Z</td>
+        <td>{{ e.type }}</td>
+        <td>{{ e.level }}</td>
+        <td>{{ e.message }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div id="tab-syslog" class="tab-body">
+    <h3>Syslog recibido ({{ syslog|length }})</h3>
+    <table class="tbl">
+      <tr><th>Hora</th><th>Sev</th><th>Mensaje</th></tr>
+      {% for s in syslog %}
+      <tr>
+        <td>{{ s.ts }}Z</td>
+        <td>{{ s.severity if s.severity is not none else '-' }}</td>
+        <td><code>{{ s.message }}</code></td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div id="tab-macflaps" class="tab-body">
+    <h3>MAC flaps ({{ macflaps|length }})</h3>
+    <table class="tbl">
+      <tr><th>Hora</th><th>MAC</th><th>VLAN</th><th>Puerto A</th><th>Puerto B</th></tr>
+      {% for m in macflaps %}
+      <tr>
+        <td>{{ m.ts }}Z</td>
+        <td>{{ m.mac }}</td>
+        <td>{{ m.vlan }}</td>
+        <td>{{ m.port_a }}</td>
+        <td>{{ m.port_b }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.tab-body').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+</script>
+{% endblock %}

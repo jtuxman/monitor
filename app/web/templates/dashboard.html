@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Monitor SNMP{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-head">
+    <h1>Dispositivos</h1>
+    <div class="muted">
+      {{ total }} dispositivo(s). Actualizado: {{ now }}Z ·
+      <a href="javascript:location.reload()">refrescar</a>
+    </div>
+  </div>
+
+  {% if total == 0 %}
+  <p class="empty">
+    No hay dispositivos cargados. Crea archivos YAML en <code>configs/devices/</code>.
+    Puedes usar como referencia los ejemplos
+    <code>*.example.yml</code>.
+  </p>
+  {% endif %}
+
+  {% for section in sections %}
+    <div class="section">
+      <h2 class="section-title">
+        {{ section.title }}
+        {% if section.group_name %}<span class="tag">grupo</span>{% endif %}
+      </h2>
+      <div class="grid">
+        {% for d in section.devices %}
+        <a class="card status-{{ d.status|lower }}" href="/device/{{ d.id }}">
+          <div class="card-head">
+            <div class="name">{{ d.name }}</div>
+            <div class="status">{{ d.status }}</div>
+          </div>
+          <div class="ip">{{ d.ip }}</div>
+          <div class="metrics">
+            {% if d._cpu %}
+              <div><b>CPU</b>
+                {{ d._cpu.value if d._cpu.value is not none else d._cpu.value_text }}%
+              </div>
+            {% endif %}
+            {% if d._temp %}
+              <div><b>Temp</b> {{ d._temp.value }} °C</div>
+            {% endif %}
+            {% if d._mac_flaps_recent and d._mac_flaps_recent > 0 %}
+              <div class="flap">MAC flap: {{ d._mac_flaps_recent }} (5m)</div>
+            {% endif %}
+          </div>
+          <div class="seen">
+            {% if d.last_seen %}último: {{ d.last_seen }}Z{% else %}sin datos{% endif %}
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+</section>
+{% endblock %}

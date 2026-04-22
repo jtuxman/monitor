@@ -1,0 +1,10 @@
+fastapi==0.115.4
+uvicorn[standard]==0.32.0
+jinja2==3.1.4
+pydantic==2.9.2
+PyYAML==6.0.2
+pysnmp-lextudio==6.1.2
+icmplib==3.0.4
+httpx==0.27.2
+aiosmtplib==3.0.2
+python-multipart==0.0.12

@@ -1,0 +1,38 @@
+# Ejemplo de archivo individual (un dispositivo por archivo)
+# Renombrar a 01-switch-lab.yml (quitando ".example") para que se cargue.
+
+name: sw9300-lab-01
+site: Lab
+ip: 10.0.0.10
+mac: "aa:bb:cc:dd:ee:ff"
+
+snmp:
+  version: v2c
+  community: public
+  port: 161
+  timeout_ms: 1500
+  retries: 2
+  profile: cisco_9300
+  # 'profile: cisco_9300' agrega automáticamente un set de OIDs para
+  # CPU, memoria, temperatura, interfaces. Se pueden añadir más aquí:
+  oids: []
+
+checks:
+  ping: { enabled: true,  interval_s: 30, timeout_ms: 1000 }
+  http: { enabled: false, url: "", expect_status: 200, interval_s: 60, timeout_s: 5 }
+  ssh:  { enabled: true,  port: 22, interval_s: 60, timeout_s: 5 }
+
+receivers:
+  syslog: { enabled: true }
+  traps:  { enabled: true }
+
+scheduling:
+  poll_interval_s: 30
+
+alerts:
+  # Opcional: sobreescribe la configuración global para este dispositivo
+  extra_recipients: []
+  thresholds:
+    cpu_1m:        { warn: 75, critical: 90 }
+    temperature_c: { warn: 60, critical: 75 }
+  critical_interfaces: []
